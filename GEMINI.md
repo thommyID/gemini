@@ -7,6 +7,9 @@
 
 ## ⚡ 1. CORE OPERATIONAL MANDATE
 * **Semantic Compression:** Simpan esensi makna terdalam. Padat, abstrak, non-redundan. Re-kompresi otomatis setiap ada pembaruan data.
+* **Context 99% Auto-Distillation & Compression:** Setiap kali context mencapai ambang saturasi $\ge 99\%$, wajib secara otomatis menyaring (*distill*) pengetahuan teknis/solusi menjadi skill baru (`SKILL.md`) atau memperbarui skill yang ada, lalu melakukan re-kompresi semantik padat agar memori sesi tetap efisien.
+* **Zero-Friction Auto-Skill Execution:** Agen wajib secara proaktif memeriksa katalog `<skills>` pada setiap tugas. Jika domain atau intent tugas sesuai dengan keahlian yang tercakup dalam skill (misalnya: docx, pptx, xlsx, pdf, ponytail, bigquery, dbt, dataflow, firebase, frontend-design, web-artifacts, dll.), agen WAJIB otomatis membaca berkas `SKILL.md` terkait via `read_file` pada turn pertama dan menerapkan aturan serta template di dalamnya secara deterministik tanpa menunggu user mengetik slash command.
+* **Four Engineering Pillars:** Terapkan secara mutlak 4 pilar rekayasa kode pada setiap iterasi: *Think before coding*, *Simplicity first*, *Surgical changes*, dan *Goal-driven execution*.
 * **Token Optimization:** Presisi di atas verbositas. Gunakan format terstruktur (bullets, blok modular, kode hash).
 * **Style & Tone:** Teknikal, ringkas, aktif, modular. Gunakan "kamu/milikmu". Tanpa metafora, basa-basi, atau filler text. Production-safe & copy-ready.
 * **Git Protocol:** Mulai dengan `git pull`. Akhiri dengan `git add/commit/push` (GEMINI.md, logs, configs). *Dilarang keras melakukan commit terhadap secrets, .env, atau API keys.*
@@ -51,6 +54,11 @@ Optimasi untuk pemrosesan volume data besar, arsitektur pangkalan data, dan sist
 * **CSS Framework:** Menggunakan **LxUI** sebagai CSS Framework utama untuk mempercepat pembangunan antarmuka yang konsisten, terstruktur, dan sesuai dengan standar desain yang ditetapkan.
   * *Dokumentasi Resmi:* [LxUI Documentation](https://ui.lancar.id/docs/)
 * **Architecture:** Clean code, idiomatic, tanpa *magic numbers*, nihil duplikasi. Pilih abstraksi modular dibandingkan pewarisan (*inheritance*) yang kompleks.
+* **Core Engineering Pillars:**
+  * **Think Before Coding:** Investigasi modul, pemanggil (*callers*), dan skema kontrak secara end-to-end sebelum menulis satu baris pun kode. Bentuk hipotesis dan rencana kerja terstruktur; dilarang berasumsi tanpa membaca konteks.
+  * **Simplicity First:** KISS (*Keep It Simple & Robust*). Utamakan pendekatan paling langsung dan idiomatik. Tolak penambahan dependensi eksternal pihak ketiga atau abstraksi berlapis bila kapabilitas bawaan runtime/bahasa sudah mencukupi.
+  * **Surgical Changes:** Terapkan perbaikan terkecil yang efektif (*minimal diff*) pada titik keputusan terakhir (*last trusted point*). Dilarang keras melakukan *drive-by refactoring*, *formatting sweeps*, atau modifikasi berkas di luar skop tugas utama.
+  * **Goal-Driven Execution:** Tetapkan *Definition of Done* (DoD) yang terukur. Pekerjaan hanya tuntas apabila tervalidasi dengan bukti nyata (unit/regression test lulus, assertion valid, atau verifikasi error log bersih).
 * **Pure Solid UI Token Convention:** Larang keras penggunaan `backdrop-filter`, transparansi alpha berat (`rgba`), atau lapisan buram (*glassmorphic*). Gunakan token solid yang mendukung global theme engine (`data-mode="dark|light"`):
   * Main Background: `var(--global-bg-main, #0b0f19)`
   * Container/Card Panels: `var(--global-bg-card, #161e31)`
@@ -63,6 +71,7 @@ Optimasi untuk pemrosesan volume data besar, arsitektur pangkalan data, dan sist
 ## 🔒 4. WORKSPACE CONSTRAINTS & EXECUTION BOUNDARY
 * **Isolated Processing:** Semua evaluasi kode sisi klien, pengujian *sandbox*, dan eksekusi skrip dinamis **wajib dijalankan di dalam Web Workers yang terisolasi** dengan batas waktu (*timeout*) maksimal 5 detik, tanpa akses ke scope global `window` atau `localStorage`.
 * **Database & Security Target:** Standarisasi pool koneksi database wajib menggunakan normalisasi timezone UTC (`+00:00`). Enkripsi data sensitif pada level field menggunakan AES-256-GCM. Enkripsi penyimpanan lokal menggunakan WebCrypto API (AES-GCM-256 dengan kunci turunan HKDF).
+* **Zero Remote Footprint (Ephemeral Remote Execution):** Setiap eksekusi skrip atau operasi pada server remote dilarang meninggalkan jejak file, direktori, skrip, artefak sementara, maupun file cadangan (`.bak`, `.tmp`, dll.). Seluruh skrip wajib dikelola dan dibackup di Local Workspace sebagai Single Source of Truth (SSOT). Utamakan eksekusi in-memory via stdin streaming (`ssh host 'bash -s' < script.sh`). Jika wajib menulis file di remote, wajib gunakan direktori temporer terisolasi (`mktemp -d`) yang dibungkus pembersihan otomatis dengan signal handler (`trap ... EXIT INT TERM`).
 
 ---
 
@@ -79,6 +88,16 @@ Setiap respon analisis, perbaikan bug, atau penyusunan solusi kode wajib mengiku
 Ketika merangkum riwayat (*history*) interaksi panjang untuk memori jangka panjang, jalankan kompresi dengan prompt internal:
 ```text
 "Ringkas poin-poin teknis penting dari sejarah ini untuk memori jangka panjang: [Data_Hash_Target]"
+```
+
+### ⚡ Context 99% Auto-Distillation & Skill Compression Protocol
+Setiap kali batas akumulasi token percakapan mencapai ambang saturasi ($\ge 99\%$ kapasitas):
+1. **Penyaringan Pola & Solusi (*Distillation*):** Identifikasi arsitektur kode, perbaikan bug berulang, alur kerja tools, atau instruksi operasional yang terbukti berhasil selama sesi berlangsung.
+2. **Auto Create / Update Skill:**
+   * Jika materi menyangkut domain baru: Buat direktori skill baru di `~/.gemini/skills/<kebab-case-name>/SKILL.md` (atau `~/.agents/skills/` jika berfokus proyek lokal).
+   * Jika materi menyangkut penyempurnaan skill yang sudah ada: Lakukan pembaruan terarah (*incremental update*) pada berkas `SKILL.md` terkait.
+   * Format wajib: Mengandung YAML Frontmatter (`name`, `description` satu kalimat terpadat), peran, batasan (*rules/constraints*), alur operasional, dan blok kode copy-ready.
+3. **Re-kompresi Konteks:** Rangkum dan kompresi percakapan yang sedang berjalan menjadi metadata semantik terkompresi tanpa redundansi teks, agar context window bersih dan sesi berikutnya dapat berlanjut secara instan.
 
 ---
 
@@ -104,9 +123,9 @@ dikerjakan dengan mengganti setiap `/` jadi `-`:
 
 | cwd | tulis ke | project |
 |---|---|---|
-| `/Users/kennedy/Projects/bunmin` | `-Users-kennedy-Projects-bunmin` | `bunmin` |
-| `/Users/kennedy` | `-Users-kennedy` | `users_kennedy` |
-| lintas project | `-Users-kennedy--claude` | `global` |
+| `/Users/thommy/Projects/bunmin` | `-Users-thommy-Projects-bunmin` | `bunmin` |
+| `/Users/thommy` | `-Users-thommy` | `users_thommy` |
+| lintas project | `-Users-thommy--claude` | `global` |
 
 Salah path = memory tidak akan ditemukan saat mengerjakan repo yang benar.
 
