@@ -1,12 +1,24 @@
 google_accounts.json
 installation_id
 state.json
+state.json.bak
 trustedFolders.json
+extension_integrity.json
+.DS_Store
 
 # Ignore noisy/temporary tool outputs but keep chat logs
 **/tool-outputs/
 **/background-processes/
 **/bin/
+
+# Antigravity artifacts, transcripts and internal processes
+antigravity-cli/
+antigravity/
+*.log
+
+# Workspace temporary history & transient chat streams
+history/*/
+tmp/*/
 
 # Keep git config local if needed, but normally we track the repo config
 .gitconfig
