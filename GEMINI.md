@@ -109,8 +109,8 @@ Fakta di bawah diverifikasi 2026-08-31.
 
 | | |
 |---|---|
-| Database | `eRYX_Memory` |
-| Collection | `memory_vectors` — satu koleksi untuk semua project |
+| Database | `Vector_Memory` |
+| Collection | `Vector_Memory` (compat: `memory_vectors`) — satu koleksi untuk semua project |
 | Scoping | field `project` di dalam dokumen, bukan koleksi per project |
 
 Gemini CLI **punya** sistem hooks (`gemini hooks <command>`, terverifikasi pada versi 0.46.0)
