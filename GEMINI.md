@@ -150,14 +150,14 @@ Isi memory di sini. Untuk feedback/project, ikuti dengan **Why:** dan **How to a
 **2.** Simpan ke MongoDB — menulis file saja tidak menyimpan apa pun:
 ```bash
 echo '{"hook_event_name":"PostToolUse","tool_name":"Edit","tool_input":{"file_path":"<path-absolut>"}}' \
-  | python3 ~/.memory/memory.py
+  | memory
 ```
 
 ### Cara query memory
 Jalankan manual di terminal:
 ```bash
 echo '{"hook_event_name":"UserPromptSubmit","prompt":"<query kamu>"}' \
-  | python3 ~/.memory/memory.py
+  | memory
 ```
 Query di bawah 10 karakter diabaikan.
 
